@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description"
+            content="PitCake - receitas, cupcakes e muitas outras delicias." />
+        <meta name="author" content="PitCake" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login - Pit Cake</title>
+        <!-- import css -->
+        <link rel="stylesheet" href="../src/styles/login/login.css">
+    </head>
+    <body>
+
+        <article id="user-status-message">
+            <p>Usuário não encontrado.</p>
+            <ion-icon name="alert-circle-outline"></ion-icon>
+        </article>
+
+        <article id="user-message-success">
+            <p>E-mail enviado com sucesso.</p>
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+        </article>
+
+        <article id="user-message-error">
+            <p>Email não encontrado.</p>
+            <ion-icon name="close-circle-outline"></ion-icon>
+        </article>
+
+        <main>
+            <form id="loginForm">
+                <!-- email -->
+                <label for="email">
+                    Email
+                    <input type="email"
+                        placeholder="email@gmail.com" 
+                        id="email"
+                        autocomplete="off"
+                        onchange="onChangeEmail()" />
+                    <span class="error" id="email-required-error">Campo de email
+                        é obrigatótio.</span>
+                    <span class="error" id="email-invalid">Este email é
+                        invalido.</span>
+                </label>
+
+                <!-- password -->
+                <label for="password">
+                    Senha
+                    <input type="password"
+                        placeholder="Senha" 
+                        id="password"
+                        autocomplete="off"
+                        onchange="onChangePassword()" />
+                    <ion-icon id="password-icon" name="eye-off-outline"
+                        onclick="showPassword()"></ion-icon>
+                    <span class="error" id="password-required-error">Campo de
+                        senha é obrigatótio.</span>
+                </label>
+
+                <!-- access -->
+                <button type="button" class="button-access" id="login-button"
+                    disabled="true">Entrar</button>
+
+                <!-- recover -->
+                <button type="button" class="button-recover"
+                    id="recover-password-button" disabled="true">
+                    Recuperar senha
+                </button>
+            </form>
+
+            <a href="../index.html" rel="noopener noreferrer"
+                class="button-back">Voltar</a>
+        </main>
+
+        <script src="scripts/Login.js"></script>
+        <script src="scripts/Validations.js"></script>
+        <script
+            src="https://www.gstatic.com/firebasejs/9.6.7/firebase-app-compat.js"></script>
+        <script
+            src="https://www.gstatic.com/firebasejs/9.6.7/firebase-auth-compat.js"></script>
+        <!-- import icon -->
+        <script type="module"
+            src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+        <script nomodule
+            src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+        <!-- import firebase module -->
+        <script type="module">
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.2/firebase-app.js";
+            import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/9.17.2/firebase-auth.js";
+            
+            const firebaseConfig = {
+              apiKey: "AIzaSyB2AHNt_PivaDLXIkNAcdp3VqTkyP3VLPM",
+              authDomain: "pit-cake.firebaseapp.com",
+              projectId: "pit-cake",
+              storageBucket: "pit-cake.firebasestorage.app",
+              messagingSenderId: "228216532358",
+              appId: "1:228216532358:web:5488cd1695a894cbe7d007"
+            };
+            
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            
+            document.getElementById("login-button").addEventListener("click", () => {
+              signInWithEmailAndPassword(auth, form.email().value, form.password().value)
+                .then((response) => {
+                  window.location.href = "appView.html";
+                })
+                .catch((error) => {
+                  const userMessageEror = document.getElementById("user-message-error");
+                  userMessageEror.style.display = "flex";
+            
+                  setTimeout(() => {
+                      userMessageEror.style.display = "none";
+                  }, 2800);
+                  cleanInputs();
+                });
+            });
+
+            document.getElementById("recover-password-button").addEventListener("click", () => {
+                sendPasswordResetEmail(auth, form.email().value)
+                .then((response) => {
+                    const userMessageSucess = document.getElementById("user-message-success");
+                    userMessageSucess.style.display = "flex";
+            
+                    setTimeout(() => {
+                        userMessageSucess.style.display = "none";
+                    }, 2800);
+                    cleanInputs();
+                })
+                .catch((error) => {
+                    const userMessageEror = document.getElementById("user-message-error");
+                    userMessageEror.style.display = "flex";
+            
+                    setTimeout(() => {
+                        userMessageEror.style.display = "none";
+                    }, 2800);
+                    cleanInputs();
+                });
+            });
+            
+            function cleanInputs() {
+              form.email().value = "";
+              form.password().value = "";
+            }
+            
+            const form = {
+              email: () => document.getElementById("email"),
+              password: () => document.getElementById("password")
+            }
+        </script>
+    </body>
+</html>
